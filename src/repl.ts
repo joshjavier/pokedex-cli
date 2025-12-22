@@ -5,9 +5,10 @@ export function cleanInput(input: string): string[] {
 }
 
 export function startREPL() {
-  const { rl, commands } = initState();
+  const state = initState();
+  const { rl, commands } = state;
   rl.prompt();
-  rl.on("line", (line) => {
+  rl.on("line", async (line) => {
     const words = cleanInput(line);
     if (words.length === 1 && words[0].length === 0) {
       rl.prompt();
@@ -15,9 +16,14 @@ export function startREPL() {
     }
 
     if (words[0] in commands) {
-      commands[words[0]].callback({ rl, commands });
-      rl.prompt();
-      return;
+      try {
+        await commands[words[0]].callback(state);
+      } catch (err) {
+        console.log("Something went wrong.", err);
+      } finally {
+        rl.prompt();
+        return;
+      }
     }
 
     console.log("Unknown command");
