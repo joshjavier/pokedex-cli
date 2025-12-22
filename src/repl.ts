@@ -1,11 +1,10 @@
-import { initState } from "./state.js";
+import type { State } from "./state.js";
 
 export function cleanInput(input: string): string[] {
   return input.trim().toLowerCase().split(" ");
 }
 
-export function startREPL() {
-  const state = initState();
+export function startREPL(state: State) {
   const { rl, commands } = state;
   rl.prompt();
   rl.on("line", async (line) => {
