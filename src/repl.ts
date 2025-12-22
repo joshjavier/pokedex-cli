@@ -16,7 +16,7 @@ export function startREPL(state: State) {
 
     if (words[0] in commands) {
       try {
-        await commands[words[0]].callback(state);
+        await commands[words[0]].callback(state, ...words.slice(1));
       } catch (err) {
         console.log("Something went wrong.", err);
       } finally {

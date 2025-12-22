@@ -16,28 +16,87 @@ export class PokeAPI {
       return cached;
     }
 
-    const response = await fetch(url);
-    const data: ShallowLocations = await response.json();
-    this.cache.add(url, data);
-    return data;
+    try {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}`);
+      }
+
+      const locations: ShallowLocations = await response.json();
+      this.cache.add(url, locations);
+      return locations;
+    } catch (e) {
+      throw new Error(`Error fetching locations: ${(e as Error).message}`);
+    }
   }
 
   async fetchLocation(locationName: string): Promise<Location> {
-    // TODO: implement this
-    throw new Error("Method not implemented.");
+    const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
+
+    const cached = this.cache.get<Location>(url);
+    if (cached) {
+      return cached;
+    }
+
+    try {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}`);
+      }
+
+      const location: Location = await response.json();
+      this.cache.add(url, location);
+      return location;
+    } catch (e) {
+      throw new Error(
+        `Error fetching location '${locationName}': ${(e as Error).message}`,
+      );
+    }
   }
 }
+
+export type NamedAPIResource = {
+  name: string;
+  url: string;
+};
 
 export type ShallowLocations = {
   count: number;
   next: string | null;
   previous: string | null;
-  results: {
-    name: string;
-    url: string;
-  }[];
+  results: NamedAPIResource[];
 };
 
 export type Location = {
-  // TODO: add properties here
+  id: number;
+  name: string;
+  game_index: number;
+  encounter_method_rates: {
+    encounter_method: NamedAPIResource;
+    version_details: {
+      rate: number;
+      version: NamedAPIResource;
+    }[];
+  }[];
+  location: NamedAPIResource;
+  names: {
+    name: string;
+    language: NamedAPIResource;
+  }[];
+  pokemon_encounters: {
+    pokemon: NamedAPIResource;
+    version_details: {
+      version: NamedAPIResource;
+      max_chance: number;
+      encounter_details: {
+        min_level: number;
+        max_level: number;
+        condition_values: NamedAPIResource[];
+        chance: number;
+        method: NamedAPIResource;
+      }[];
+    }[];
+  }[];
 };
