@@ -14,6 +14,7 @@ export async function commandCatch(state: State, pokemon: string) {
   if (caught) {
     state.pokedex[pokemon] = pokemonInfo;
     console.log(`${pokemon} was caught!`);
+    console.log("You may now inspect it with the inspect command.");
   } else {
     console.log(`${pokemon} escaped!`);
   }
