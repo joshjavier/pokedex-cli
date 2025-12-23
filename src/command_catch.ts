@@ -1,9 +1,16 @@
 import type { State } from "./state.js";
 
 export async function commandCatch(state: State, pokemon: string) {
-  console.log(`Throwing a Pokeball at ${pokemon}...`);
+  if (!pokemon) {
+    throw new Error("You must provide a pokemon name.");
+  }
+
   const pokemonInfo = await state.pokeAPI.fetchPokemon(pokemon);
+
+  console.log(`Throwing a Pokeball at ${pokemon}...`);
+
   const caught = rollChance(pokemonInfo.base_experience);
+
   if (caught) {
     state.pokedex[pokemon] = pokemonInfo;
     console.log(`${pokemon} was caught!`);

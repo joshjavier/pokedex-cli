@@ -1,6 +1,10 @@
 import type { State } from "./state.js";
 
 export async function commandExplore(state: State, locationName: string) {
+  if (!locationName) {
+    throw new Error("You must provide a location name!");
+  }
+
   console.log(`Exploring ${locationName}...`);
 
   const location = await state.pokeAPI.fetchLocation(locationName);
